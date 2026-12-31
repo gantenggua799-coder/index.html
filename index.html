@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arcade 2027 buat Malik · dari Mutyah Hapsari</title>
+  <style>
+    :root {
+      --bg1: #0d1324;
+      --bg2: #1f2d52;
+      --panel: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --accent: #4ea8de;
+      --accent2: #72efdd;
+      --gold: #ffd166;
+      --mint: #5ef2b6;
+      --text: #f4f8ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 470px;
+      border-radius: 26px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 20px 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .top-bar span { color: var(--gold); }
+
+    h1 { font-size: 1.42rem; color: var(--gold); text-align: center; margin-bottom: 6px; }
+    h2 { font-size: 1.15rem; color: var(--gold); margin-bottom: 6px; }
+    p { font-size: 0.92rem; line-height: 1.55; opacity: 0.95; }
+
+    .screen { display: none; flex-direction: column; gap: 12px; }
+    .screen.active { display: flex; }
+
+    .btn-main {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #081221;
+      background: linear-gradient(135deg, var(--accent2), var(--gold));
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(114, 239, 221, 0.25);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+
+    .stage-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    /* Game 1: Reflex Dodge */
+    .dodge-arena {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(10, 18, 36, 0.9), rgba(31, 45, 82, 0.72));
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      touch-action: none;
+    }
+
+    .player {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      background: rgba(114, 239, 221, 0.2);
+      box-shadow: 0 0 18px rgba(114, 239, 221, 0.35);
+      pointer-events: none;
+    }
+
+    .drop {
+      position: absolute;
+      top: -36px;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      pointer-events: none;
+    }
+
+    /* Game 2: Sequence Recall */
+    .simon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .simon-pad {
+      height: 105px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      font-size: 2.1rem;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .simon-pad.lit {
+      transform: scale(0.96);
+      background: rgba(255, 209, 102, 0.34);
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(255, 209, 102, 0.55);
+    }
+
+    /* Game 3: Timing Bar */
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .bar-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 38%;
+      width: 24%;
+      background: rgba(94, 242, 182, 0.32);
+      border-left: 2px solid var(--mint);
+      border-right: 2px solid var(--mint);
+    }
+
+    .bar-needle {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      width: 10px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+      left: 0;
+    }
+
+    .vault {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 18px;
+      padding: 13px;
+    }
+
+    .vault-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .reward-item {
+      font-size: 0.88rem;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 7px;
+      text-align: left;
+    }
+    .reward-item:last-child { margin-bottom: 0; }
+
+    .letter p { margin-bottom: 10px; }
+    .letter p:last-child { margin-bottom: 0; color: var(--gold); font-weight: 700; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top-bar">
+      <div>Total: <span id="hud-total">03:00</span></div>
+      <div>Game: <span id="hud-game">- / 3</span></div>
+      <div>Reward: <span id="hud-rewards">0 / 3</span></div>
+    </div>
+
+    <!-- Intro -->
+    <section id="screen-start" class="screen active">
+      <div style="font-size: 3rem; text-align: center;">🕹️⚡</div>
+      <h1>Arcade 2027 buat Malik</h1>
+      <p style="text-align: center;">
+        Dari <strong>Mutyah Hapsari</strong>. Ada 3 tantangan singkat (masing-masing 60 detik)—setiap selesai satu game, ada pesan reward buat kamu.
+      </p>
+      <div class="vault">
+        <div class="vault-title">Lineup Tantangan</div>
+        <div class="reward-item">1. <strong>Core Dodge</strong> — geser/seret, tangkap ⚡ &amp; 🔋, hindari 💣.</div>
+        <div class="reward-item">2. <strong>Signal Recall</strong> — ingat &amp; ulangi pola 4 tombol.</div>
+        <div class="reward-item">3. <strong>Precision Lock</strong> — stop jarum di zona hijau.</div>
+      </div>
+      <button type="button" class="btn-main" id="btn-start">Mulai Arcade</button>
+    </section>
+
+    <!-- Game 1 -->
+    <section id="screen-g1" class="screen">
+      <div class="stage-box">
+        <div class="row" style="align-items: center; margin-bottom: 8px;">
+          <h2>1. Core Dodge</h2>
+          <div style="text-align: right; font-weight: 700;">Poin: <span id="g1-score" style="color: var(--gold);">0/12</span> · <span id="g1-time">60s</span></div>
+        </div>
+        <div class="dodge-arena" id="dodge-arena">
+          <div class="player" id="player">🛸</div>
+        </div>
+        <p style="font-size: 0.82rem; margin-top: 8px; opacity: 0.78;">Seret jari/mouse atau pakai panah kiri-kanan.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-ghost" id="btn-skip-g1">Ambil Reward &amp; Lanjut</button>
+      </div>
+    </section>
+
+    <!-- Game 2 -->
+    <section id="screen-g2" class="screen">
+      <div class="stage-box">
+        <div class="row" style="align-items: center; margin-bottom: 6px;">
+          <h2>2. Signal Recall</h2>
+          <div style="text-align: right; font-weight: 700;">Ronde: <span id="g2-round" style="color: var(--gold);">0/5</span> · <span id="g2-time">60s</span></div>
+        </div>
+        <p id="g2-status" style="color: var(--mint); font-weight: 700; font-size: 0.88rem;">Perhatikan polanya...</p>
+        <div class="simon-grid">
+          <button type="button" class="simon-pad" data-pad="0">🟦</button>
+          <button type="button" class="simon-pad" data-pad="1">⚡</button>
+          <button type="button" class="simon-pad" data-pad="2">🎯</button>
+          <button type="button" class="simon-pad" data-pad="3">🏆</button>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-ghost" id="btn-skip-g2">Ambil Reward &amp; Lanjut</button>
+      </div>
+    </section>
+
+    <!-- Game 3 -->
+    <section id="screen-g3" class="screen">
+      <div class="stage-box">
+        <div class="row" style="align-items: center; margin-bottom: 6px;">
+          <h2>3. Precision Lock</h2>
+          <div style="text-align: right; font-weight: 700;">Hit: <span id="g3-hits" style="color: var(--gold);">0/6</span> · <span id="g3-time">60s</span></div>
+        </div>
+        <p style="font-size: 0.88rem;">Tekan <strong>LOCK</strong> pas jarum masuk zona hijau.</p>
+        <div class="bar-track">
+          <div class="bar-zone"></div>
+          <div class="bar-needle" id="bar-needle"></div>
+        </div>
+        <button type="button" class="btn-main" id="btn-stop-bar">LOCK!</button>
+        <p id="g3-feedback" style="margin-top: 8px; color: var(--gold); font-weight: 700; min-height: 1.3em;"></p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-ghost" id="btn-skip-g3">Ambil Reward &amp; Buka Surat</button>
+      </div>
+    </section>
+
+    <!-- Reward -->
+    <section id="screen-reward" class="screen">
+      <div style="font-size: 2.6rem; text-align: center;">📩</div>
+      <h1 id="reward-title">Reward Terbuka!</h1>
+      <div class="vault">
+        <div class="vault-title">Dari Mutyah Hapsari buat Malik</div>
+        <p id="reward-quote" style="font-size: 0.98rem; font-weight: 600;"></p>
+      </div>
+      <button type="button" class="btn-main" id="btn-next-stage">Lanjut</button>
+    </section>
+
+    <!-- Final -->
+    <section id="screen-final" class="screen">
+      <div style="font-size: 3rem; text-align: center;">🏆💙</div>
+      <h1>Untuk Malik, dari Mutyah</h1>
+      <div class="vault letter">
+        <p>Happy New Year 2027, Malik.</p>
+        <p>Aku tahu kamu kadang suka ragu sama diri sendiri atau ngerasa belum cukup. Tapi dengerin aku ya: kamu tuh <strong>pantes buat aku, Mutyah</strong>—bukan karena kamu harus sempurna terus, tapi karena caramu berusaha, bertanggung jawab, dan tulus.</p>
+        <p>Semangat terus ngejar targetmu di tahun ini. Kalau lagi capek atau jatuh, nggak perlu dipendam sendirian—aku di sini.</p>
+        <p>— Mutyah Hapsari</p>
+      </div>
+      <div class="vault">
+        <div class="vault-title">Reward yang Terkumpul</div>
+        <div id="vault-list"></div>
+      </div>
+      <button type="button" class="btn-main" id="btn-restart">Main Lagi</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const REWARDS = [
+        "Reward #1 (Core Dodge): Semangat ya, Malik. Pelan-pelan aja nyelesain urusanmu—yang penting kamu nggak nyerah di tengah jalan.",
+        "Reward #2 (Signal Recall): Jangan pernah ngecilin nilai dirimu sendiri. Di mataku, kamu udah cukup dan pantes buat aku, Mutyah.",
+        "Reward #3 (Precision Lock): Tahun 2027 ini waktunya kamu panen hasil kerja kerasmu. Aku percaya sama kamu."
+      ];
+
+      const screens = {
+        start: document.getElementById("screen-start"),
+        g1: document.getElementById("screen-g1"),
+        g2: document.getElementById("screen-g2"),
+        g3: document.getElementById("screen-g3"),
+        reward: document.getElementById("screen-reward"),
+        final: document.getElementById("screen-final")
+      };
+
+      const hudTotal = document.getElementById("hud-total");
+      const hudGame = document.getElementById("hud-game");
+      const hudRewards = document.getElementById("hud-rewards");
+
+      let totalLeft = 180, totalTimer = null, unlocked = [], pendingAfterReward = "g2";
+
+      function show(name) {
+        Object.values(screens).forEach((s) => s.classList.remove("active"));
+        screens[name].classList.add("active");
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, sec);
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function updateHud(stageLabel) {
+        hudTotal.textContent = formatClock(totalLeft);
+        if (stageLabel) hudGame.textContent = stageLabel;
+        hudRewards.textContent = `${unlocked.length} / 3`;
+      }
+
+      function startTotalClock() {
+        clearInterval(totalTimer);
+        totalTimer = setInterval(() => {
+          totalLeft = Math.max(0, totalLeft - 1);
+          hudTotal.textContent = formatClock(totalLeft);
+        }, 1000);
+      }
+
+      function giveReward(index, nextScreen) {
+        stopAllGames();
+        if (!unlocked[index]) unlocked[index] = REWARDS[index];
+        pendingAfterReward = nextScreen;
+        updateHud("Reward");
+        document.getElementById("reward-title").textContent = `Reward #${index + 1} Terbuka!`;
+        document.getElementById("reward-quote").textContent = REWARDS[index];
+        show("reward");
+      }
+
+      function renderFinal() {
+        stopAllGames();
+        updateHud("Selesai");
+        document.getElementById("vault-list").innerHTML = REWARDS.map((txt, i) =>
+          `<div class="reward-item">${unlocked[i] || txt}</div>`
+        ).join("");
+        show("final");
+      }
+
+      /* Game 1 */
+      const arena = document.getElementById("dodge-arena");
+      const player = document.getElementById("player");
+      let g1Timer = null, g1Spawn = null, g1Raf = null, g1Score = 0, g1Time = 60, playerX = 0.5, drops = [];
+
+      function setPlayerPos(ratio) {
+        playerX = Math.max(0.12, Math.min(0.88, ratio));
+        player.style.left = `${playerX * 100}%`;
+      }
+
+      function pointerMove(e) {
+        const rect = arena.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        setPlayerPos(x / rect.width);
+      }
+
+      arena.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") pointerMove(e); });
+      arena.addEventListener("pointerdown", pointerMove);
+      window.addEventListener("keydown", (e) => {
+        if (!screens.g1.classList.contains("active")) return;
+        if (e.key === "ArrowLeft") setPlayerPos(playerX - 0.08);
+        if (e.key === "ArrowRight") setPlayerPos(playerX + 0.08);
+      });
+
+      function startG1() {
+        stopAllGames();
+        g1Score = 0; g1Time = 60; drops = []; setPlayerPos(0.5);
+        arena.querySelectorAll(".drop").forEach((d) => d.remove());
+        document.getElementById("g1-score").textContent = "0/12";
+        document.getElementById("g1-time").textContent = "60s";
+        updateHud("1 / 3");
+        show("g1");
+
+        g1Spawn = setInterval(() => {
+          const isGood = Math.random() < 0.66;
+          const el = document.createElement("div");
+          el.className = "drop";
+          el.textContent = isGood ? (Math.random() < 0.5 ? "⚡" : "🔋") : "💣";
+          const x = 0.1 + Math.random() * 0.8;
+          el.style.left = `${x * arena.clientWidth - 21}px`;
+          arena.appendChild(el);
+          drops.push({ el, x, y: -36, speed: 2.5 + Math.random() * 1.4, isGood });
+        }, 680);
+
+        g1Timer = setInterval(() => {
+          g1Time--;
+          document.getElementById("g1-time").textContent = `${g1Time}s`;
+          if (g1Time <= 0) giveReward(0, "g2");
+        }, 1000);
+
+        function tick() {
+          const h = arena.clientHeight, w = arena.clientWidth, px = playerX * w;
+          drops = drops.filter((d) => {
+            d.y += d.speed;
+            d.el.style.top = `${d.y}px`;
+            if (d.y > h - 86 && d.y < h - 22 && Math.abs(d.x * w - px) < 42) {
+              d.el.remove();
+              if (d.isGood) {
+                g1Score++;
+                document.getElementById("g1-score").textContent = `${g1Score}/12`;
+                if (g1Score >= 12) { giveReward(0, "g2"); return false; }
+              } else {
+                g1Score = Math.max(0, g1Score - 1);
+                document.getElementById("g1-score").textContent = `${g1Score}/12`;
+              }
+              return false;
+            }
+            if (d.y > h + 20) { d.el.remove(); return false; }
+            return true;
+          });
+          if (screens.g1.classList.contains("active")) g1Raf = requestAnimationFrame(tick);
+        }
+        g1Raf = requestAnimationFrame(tick);
+      }
+
+      /* Game 2 */
+      const pads = Array.from(document.querySelectorAll(".simon-pad"));
+      let g2Timer = null, g2Time = 60, seq = [], inputIdx = 0, locked = true, g2Round = 0;
+
+      function lightPad(idx) {
+        pads[idx].classList.add("lit");
+        setTimeout(() => pads[idx].classList.remove("lit"), 320);
+      }
+
+      function nextSimonRound() {
+        locked = true; inputIdx = 0; seq.push(Math.floor(Math.random() * 4));
+        document.getElementById("g2-status").textContent = "Perhatikan polanya...";
+        let i = 0;
+        const playSeq = setInterval(() => {
+          if (!screens.g2.classList.contains("active")) { clearInterval(playSeq); return; }
+          lightPad(seq[i]); i++;
+          if (i >= seq.length) {
+            clearInterval(playSeq); locked = false;
+            document.getElementById("g2-status").textContent = "Giliran Malik ulangi!";
+          }
+        }, 550);
+      }
+
+      pads.forEach((pad) => {
+        pad.addEventListener("click", () => {
+          if (locked || !screens.g2.classList.contains("active")) return;
+          const idx = Number(pad.dataset.pad);
+          lightPad(idx);
+          if (idx === seq[inputIdx]) {
+            inputIdx++;
+            if (inputIdx === seq.length) {
+              g2Round++;
+              document.getElementById("g2-round").textContent = `${g2Round}/5`;
+              if (g2Round >= 5) giveReward(1, "g3");
+              else setTimeout(nextSimonRound, 600);
+            }
+          } else {
+            locked = true; seq = []; inputIdx = 0;
+            document.getElementById("g2-status").textContent = "Meleset dikit, ulang polanya ya!";
+            setTimeout(nextSimonRound, 900);
+          }
+        });
+      });
+
+      function startG2() {
+        stopAllGames();
+        seq = []; inputIdx = 0; g2Round = 0; g2Time = 60;
+        document.getElementById("g2-round").textContent = "0/5";
+        document.getElementById("g2-time").textContent = "60s";
+        updateHud("2 / 3"); show("g2"); nextSimonRound();
+        g2Timer = setInterval(() => {
+          g2Time--;
+          document.getElementById("g2-time").textContent = `${g2Time}s`;
+          if (g2Time <= 0) giveReward(1, "g3");
+        }, 1000);
+      }
+
+      /* Game 3 */
+      const needle = document.getElementById("bar-needle");
+      let g3Timer = null, g3Raf = null, g3Time = 60, g3Hits = 0, pos = 0, dir = 1;
+
+      function startG3() {
+        stopAllGames();
+        g3Time = 60; g3Hits = 0; pos = 0; dir = 1;
+        document.getElementById("g3-hits").textContent = "0/6";
+        document.getElementById("g3-time").textContent = "60s";
+        document.getElementById("g3-feedback").textContent = "";
+        updateHud("3 / 3"); show("g3");
+
+        g3Timer = setInterval(() => {
+          g3Time--;
+          document.getElementById("g3-time").textContent = `${g3Time}s`;
+          if (g3Time <= 0) giveReward(2, "final");
+        }, 1000);
+
+        function moveNeedle() {
+          pos += dir * 1.5;
+          if (pos >= 97) { pos = 97; dir = -1; }
+          if (pos <= 0) { pos = 0; dir = 1; }
+          needle.style.left = `${pos}%`;
+          if (screens.g3.classList.contains("active")) g3Raf = requestAnimationFrame(moveNeedle);
+        }
+        g3Raf = requestAnimationFrame(moveNeedle);
+      }
+
+      document.getElementById("btn-stop-bar").addEventListener("click", () => {
+        if (!screens.g3.classList.contains("active")) return;
+        const fb = document.getElementById("g3-feedback");
+        if (pos >= 36 && pos <= 60) {
+          g3Hits++;
+          document.getElementById("g3-hits").textContent = `${g3Hits}/6`;
+          fb.textContent = "Tepat sasaran! ⚡";
+          if (g3Hits >= 6) giveReward(2, "final");
+        } else {
+          fb.textContent = "Hampir, coba kunci pas di zona hijau.";
+        }
+      });
+
+      function stopAllGames() {
+        clearInterval(g1Timer); clearInterval(g1Spawn); cancelAnimationFrame(g1Raf);
+        clearInterval(g2Timer); clearInterval(g3Timer); cancelAnimationFrame(g3Raf);
+        locked = true;
+      }
+
+      document.getElementById("btn-start").addEventListener("click", () => { totalLeft = 180; unlocked = []; startTotalClock(); startG1(); });
+      document.getElementById("btn-skip-g1").addEventListener("click", () => giveReward(0, "g2"));
+      document.getElementById("btn-skip-g2").addEventListener("click", () => giveReward(1, "g3"));
+      document.getElementById("btn-skip-g3").addEventListener("click", () => giveReward(2, "final"));
+      document.getElementById("btn-next-stage").addEventListener("click", () => {
+        if (pendingAfterReward === "g2") startG2();
+        else if (pendingAfterReward === "g3") startG3();
+        else renderFinal();
+      });
+      document.getElementById("btn-restart").addEventListener("click", () => { totalLeft = 180; unlocked = []; startTotalClock(); startG1(); });
+    })();
+  </script>
+</body>
+</html>
