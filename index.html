@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Misi 1 Menit 2027 buat Bakpaw</title>
+  <style>
+    :root {
+      --bg1: #140721;
+      --bg2: #3a0c3b;
+      --accent: #ff5fa2;
+      --accent2: #ff94c2;
+      --gold: #ffd166;
+      --text: #fff7fb;
+      --ok: #5ef2b6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      overflow-x: hidden;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      min-height: 580px;
+      padding: 22px 18px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      opacity: 0.92;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 12px;
+      border-radius: 18px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin: 12px 0 8px;
+    }
+
+    .hud span {
+      color: var(--gold);
+      display: block;
+      font-size: 0.98rem;
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .stage-banner {
+      font-size: 0.86rem;
+      color: var(--ok);
+      font-weight: 700;
+      min-height: 1.3em;
+      margin-bottom: 8px;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 295px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .target-btn {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 95, 162, 0.25);
+      font-size: 1.95rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      user-select: none;
+      animation: floatIn 0.2s ease;
+    }
+
+    .target-btn.bonus {
+      background: rgba(255, 209, 102, 0.32);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.55);
+    }
+
+    .target-btn:active {
+      transform: scale(0.82);
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      background: rgba(20, 7, 33, 0.92);
+      border: 1px solid rgba(255, 209, 102, 0.55);
+      color: var(--gold);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 5;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .fragments {
+      margin-top: 10px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .fragments-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .btn-main {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(255, 95, 162, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-ghost {
+      flex: 1;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .letter-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 18px;
+      margin: 14px 0 18px;
+      border: 1px solid rgba(255, 209, 102, 0.38);
+      text-align: left;
+    }
+
+    .letter-box p {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      margin-bottom: 11px;
+    }
+
+    .letter-box p:last-child {
+      margin-bottom: 0;
+      color: var(--gold);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 50;
+      animation: fall linear forwards;
+    }
+
+    @keyframes floatIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0.9;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section id="screen-start" class="screen active">
+      <div style="font-size: 3.1rem; margin-bottom: 10px;">⏳💖</div>
+      <h1>Misi 1 Menit buat Bakpaw</h1>
+      <p class="sub" style="margin-bottom: 18px;">
+        Ada <strong>3 babak</strong> (total sekitar <strong>60 detik</strong>). Setiap beberapa tangkapan, potongan surat Tahun Baru 2027 buat <strong>Bakpaw</strong> bakal kebuka satu per satu.
+      </p>
+      <div class="letter-box" style="margin: 0 0 20px; padding: 14px 16px;">
+        <p style="margin-bottom: 6px;">• Babak 1 (0–20d): Kumpulin 6 hati</p>
+        <p style="margin-bottom: 6px;">• Babak 2 (20–40d): Kumpulin 14 hati (hati emas = +2)</p>
+        <p style="margin-bottom: 0;">• Babak 3 (40–60d): Bertahan &amp; capai 24 hati buat buka surat penuh</p>
+      </div>
+      <button type="button" class="btn-main" id="btn-start">Mulai Misi 60 Detik</button>
+    </section>
+
+    <section id="screen-game" class="screen">
+      <h1 id="game-title">Babak 1 · Pemanasan</h1>
+      <div class="hud">
+        <div>Skor<span id="score">0 / 24</span></div>
+        <div>Waktu<span id="timer">60s</span></div>
+        <div>Babak<span id="stage">1 / 3</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="stage-banner" id="stage-banner">Tangkap hati yang muncul ya, Bakpaw!</div>
+
+      <div class="arena" id="arena">
+        <div class="toast" id="toast">Pesan baru terbuka!</div>
+      </div>
+
+      <div class="fragments">
+        <div class="fragments-title">Potongan Pesan Terbuka</div>
+        <div id="fragments-text">Belum ada potongan yang terbuka—yuk tangkap hati pertamanya!</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="btn-sound">Suara: ON</button>
+        <button type="button" class="btn-ghost" id="btn-skip">Buka Surat Sekarang</button>
+      </div>
+    </section>
+
+    <section id="screen-win" class="screen">
+      <div style="font-size: 3.2rem; margin-bottom: 8px;">🎆💖</div>
+      <h1>Surat Lengkap buat Bakpaw!</h1>
+      <div class="letter-box">
+        <p>Happy New Year 2027, Bakpaw! ✨</p>
+        <p>
+          Makasih udah sabar main sampai detik terakhir. Di 2027 ini aku cuma mau doain hal-hal paling tenang buat kamu: tidur nyenyak, pikiran enteng, rezeki lancar, dan orang-orang yang tulus selalu ada di dekatmu.
+        </p>
+        <p>
+          Satu lagi catatan penting: <strong>jangan ngambek mulu yaa di tahun ini</strong>, kalau ada yang bikin kesel bilang aja baik-baik.
+        </p>
+        <p>Tetap jadi Bakpaw yang seru dan hangat ya! 🤍</p>
+      </div>
+      <button type="button" class="btn-main" id="btn-replay-win">Main Lagi (60 Detik)</button>
+    </section>
+
+    <section id="screen-lose" class="screen">
+      <div style="font-size: 3rem; margin-bottom: 10px;">⏳😅</div>
+      <h1>60 Detik Selesai!</h1>
+      <p class="sub" style="margin: 12px 0 16px;">
+        Bakpaw berhasil ngumpulin <strong id="final-score" style="color: var(--gold);">0</strong> hati. Mau coba lagi dari awal atau langsung baca surat lengkapnya?
+      </p>
+      <button type="button" class="btn-main" id="btn-replay-lose">Coba Lagi</button>
+      <button type="button" class="btn-ghost" style="margin-top: 10px;" id="btn-read-anyway">Baca Surat Lengkap</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const TOTAL_TIME = 60;
+      const TARGET_SCORE = 24;
+
+      const messages = [
+        { at: 1,  text: "1/5 · Awal tahun baru, semoga senyum Bakpaw makin sering muncul." },
+        { at: 6,  text: "2/5 · Makasih udah bertahan sampai babak 2, kamu hebat!" },
+        { at: 12, text: "3/5 · Catatan 2027: jangan ngambek mulu yaa di tahun ini." },
+        { at: 18, text: "4/5 · Tinggal dikit lagi—jangan lupa istirahat kalau lagi capek." },
+        { at: 24, text: "5/5 · Semua potongan terbuka! Surat penuh siap dibaca." }
+      ];
+
+      const screens = {
+        start: document.getElementById("screen-start"),
+        game: document.getElementById("screen-game"),
+        win: document.getElementById("screen-win"),
+        lose: document.getElementById("screen-lose")
+      };
+
+      const arena = document.getElementById("arena");
+      const toast = document.getElementById("toast");
+      const scoreEl = document.getElementById("score");
+      const timerEl = document.getElementById("timer");
+      const stageEl = document.getElementById("stage");
+      const gameTitleEl = document.getElementById("game-title");
+      const stageBannerEl = document.getElementById("stage-banner");
+      const progressBarEl = document.getElementById("progress-bar");
+      const fragmentsTextEl = document.getElementById("fragments-text");
+      const finalScoreEl = document.getElementById("final-score");
+      const soundBtn = document.getElementById("btn-sound");
+
+      let score = 0;
+      let timeLeft = TOTAL_TIME;
+      let isPlaying = false;
+      let soundOn = true;
+      let timerInterval = null;
+      let spawnTimeout = null;
+      let toastTimeout = null;
+      let unlockedCount = 0;
+      let currentStage = 1;
+
+      function playTone(freq, duration = 0.09) {
+        if (!soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.06;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+          setTimeout(() => ctx.close(), 250);
+        } catch (_) {}
+      }
+
+      function showScreen(name) {
+        Object.values(screens).forEach((s) => s.classList.remove("active"));
+        screens[name].classList.add("active");
+      }
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+
+      function clearTimers() {
+        clearInterval(timerInterval);
+        clearTimeout(spawnTimeout);
+        timerInterval = null;
+        spawnTimeout = null;
+      }
+
+      function launchConfetti() {
+        const colors = ["#ff5fa2", "#ffd166", "#5ef2b6", "#9be7ff", "#fff7fb"];
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti";
+          piece.style.left = Math.random() * 100 + "vw";
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+          piece.style.animationDelay = (Math.random() * 0.6) + "s";
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 4500);
+        }
+      }
+
+      function updateStageInfo() {
+        const elapsed = TOTAL_TIME - timeLeft;
+        let nextStage = 1;
+        if (elapsed >= 40) nextStage = 3;
+        else if (elapsed >= 20) nextStage = 2;
+
+        if (nextStage !== currentStage) {
+          currentStage = nextStage;
+          if (currentStage === 2) {
+            gameTitleEl.textContent = "Babak 2 · Hati Emas (+2)";
+            stageBannerEl.textContent = "Hati emas 🌟 bernilai 2 poin—lebih cepat ya!";
+            showToast("Masuk Babak 2!");
+            playTone(660, 0.14);
+          } else if (currentStage === 3) {
+            gameTitleEl.textContent = "Babak 3 · Finale 2027";
+            stageBannerEl.textContent = "20 detik terakhir! Kejar target 24 hati!";
+            showToast("Finale dimulai!");
+            playTone(880, 0.18);
+          }
+        }
+        stageEl.textContent = currentStage + " / 3";
+      }
+
+      function updateFragments() {
+        const unlocked = messages.filter((m) => score >= m.at);
+        if (unlocked.length > unlockedCount) {
+          unlockedCount = unlocked.length;
+          const latest = unlocked[unlocked.length - 1];
+          showToast("Terbuka: " + latest.text.split("·")[0].trim());
+          playTone(740, 0.12);
+        }
+
+        if (unlocked.length === 0) {
+          fragmentsTextEl.textContent = "Belum ada potongan yang terbuka—yuk tangkap hati pertamanya!";
+        } else {
+          fragmentsTextEl.innerHTML = unlocked.map((m) => "<div>" + m.text + "</div>").join("");
+        }
+      }
+
+      function updateHud() {
+        scoreEl.textContent = score + " / " + TARGET_SCORE;
+        timerEl.textContent = timeLeft + "s";
+        const pct = Math.min(100, Math.round((score / TARGET_SCORE) * 100));
+        progressBarEl.style.width = pct + "%";
+        updateFragments();
+      }
+
+      function spawnTarget() {
+        if (!isPlaying) return;
+
+        const isBonus = currentStage >= 2 && Math.random() < 0.28;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "target-btn" + (isBonus ? " bonus" : "");
+
+        const normalIcons = ["💖", "💗", "💓", "💘"];
+        btn.textContent = isBonus
+          ? "🌟"
+          : normalIcons[Math.floor(Math.random() * normalIcons.length)];
+
+        const maxX = Math.max(0, arena.clientWidth - 62);
+        const maxY = Math.max(0, arena.clientHeight - 62);
+        btn.style.left = Math.floor(Math.random() * maxX) + "px";
+        btn.style.top = Math.floor(Math.random() * maxY) + "px";
+
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (!isPlaying) return;
+
+          score += isBonus ? 2 : 1;
+          playTone(isBonus ? 920 : 560, 0.08);
+          btn.remove();
+          updateHud();
+
+          if (score >= TARGET_SCORE) {
+            finishGame(true);
+          }
+        });
+
+        arena.appendChild(btn);
+
+        const lifetime = currentStage === 1 ? 1850 : currentStage === 2 ? 1550 : 1300;
+        setTimeout(() => {
+          if (btn.parentNode) btn.remove();
+        }, lifetime);
+
+        const nextDelay = currentStage === 1 ? 950 : currentStage === 2 ? 780 : 620;
+        spawnTimeout = setTimeout(spawnTarget, nextDelay);
+      }
+
+      function startGame() {
+        clearTimers();
+        arena.querySelectorAll(".target-btn").forEach((el) => el.remove());
+
+        score = 0;
+        timeLeft = TOTAL_TIME;
+        currentStage = 1;
+        unlockedCount = 0;
+        isPlaying = true;
+
+        gameTitleEl.textContent = "Babak 1 · Pemanasan";
+        stageBannerEl.textContent = "Tangkap hati yang muncul ya, Bakpaw!";
+        updateHud();
+        showScreen("game");
+
+        requestAnimationFrame(() => {
+          spawnTarget();
+        });
+
+        timerInterval = setInterval(() => {
+          timeLeft -= 1;
+          updateStageInfo();
+          updateHud();
+
+          if (timeLeft <= 0) {
+            finishGame(score >= TARGET_SCORE);
+          }
+        }, 1000);
+      }
+
+      function finishGame(won) {
+        isPlaying = false;
+        clearTimers();
+        arena.querySelectorAll(".target-btn").forEach((el) => el.remove());
+
+        if (won) {
+          launchConfetti();
+          playTone(1046, 0.22);
+          showScreen("win");
+        } else {
+          finalScoreEl.textContent = score;
+          showScreen("lose");
+        }
+      }
+
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? "Suara: ON" : "Suara: OFF";
+      });
+
+      document.getElementById("btn-start").addEventListener("click", startGame);
+      document.getElementById("btn-skip").addEventListener("click", () => finishGame(true));
+      document.getElementById("btn-replay-win").addEventListener("click", startGame);
+      document.getElementById("btn-replay-lose").addEventListener("click", startGame);
+      document.getElementById("btn-read-anyway").addEventListener("click", () => finishGame(true));
+    })();
+  </script>
+</body>
+</html>
